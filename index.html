@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gyan Mandir - Interactive Notes Hub</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- Root and Body Styles --- */
+        :root {
+            --primary-dark: #4B0082; /* Deep Indigo */
+            --secondary-accent: #FFD700; /* Gold/Yellow */
+            --bg-light: #f4f7f6;
+            --text-dark: #333333;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Roboto', sans-serif; line-height: 1.6; color: var(--text-dark); background-color: var(--bg-light); }
+        .container { width: 90%; max-width: 1200px; margin: 0 auto; }
+
+        /* --- Header & Hero --- */
+        header { background-color: var(--primary-dark); color: white; padding: 20px 0; box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2); position: sticky; top: 0; z-index: 100; }
+        .logo { font-family: 'Poppins', sans-serif; font-size: 2.2em; font-weight: 700; letter-spacing: 1px; color: var(--secondary-accent); text-align: center; }
+        .hero { text-align: center; padding: 50px 20px 80px; background: linear-gradient(135deg, white 0%, var(--bg-light) 100%); border-bottom: 5px solid var(--secondary-accent); }
+        .hero h1 { font-family: 'Poppins', sans-serif; font-size: 3em; color: var(--primary-dark); margin-bottom: 10px; }
+        .hero p { font-size: 1.2em; color: #6c757d; max-width: 700px; margin: 0 auto; }
+
+        /* --- Main Content --- */
+        .notes-section { padding: 40px 20px 80px; }
+        .notes-section h2 { font-family: 'Poppins', sans-serif; text-align: center; color: var(--primary-dark); margin-bottom: 40px; font-size: 2.5em; text-transform: uppercase; }
+
+        /* --- 1. Class Selection Buttons --- */
+        .class-selection { text-align: center; margin-bottom: 40px; }
+        .class-btn {
+            background-color: var(--primary-dark);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            margin: 8px;
+            font-size: 1.2em;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s, box-shadow 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        .class-btn:hover, .class-btn.active {
+            background-color: #5D2C97; 
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* --- 2. Subject/Chapter Accordion (Initially Hidden) --- */
+        .class-content { 
+            display: none; /* By default hidden */
+            margin-top: 30px; 
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            background-color: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Subject Toggle Button */
+        .subject-toggle {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 15px;
+            margin-top: 10px;
+            background-color: var(--bg-light);
+            color: var(--primary-dark);
+            font-size: 1.3em;
+            font-weight: 700;
+            border: 1px solid var(--secondary-accent);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .subject-toggle:hover {
+            background-color: #e0e0e0;
+        }
+
+        /* Chapter List */
+        .chapter-list {
+            padding: 10px 0;
+            margin-left: 20px;
+            display: none; /* By default hidden */
+        }
+        .chapter-list a {
+            display: block;
+            padding: 8px 0;
+            color: var(--text-dark);
+            text-decoration: none;
+            border-bottom: 1px dashed #ccc;
+            transition: color 0.2s;
+            font-size: 1.1em;
+        }
+        .chapter-list a:hover {
+            color: var(--primary-dark);
+            font-weight: 500;
+        }
+        .download-btn {
+            background-color: var(--primary-dark);
+            color: white;
+            padding: 5px 12px;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 0.9em;
+            margin-left: 10px;
+            float: right;
+        }
+        .download-btn:hover { background-color: #5D2C97; }
+
+        /* --- Footer --- */
+        footer { background-color: var(--primary-dark); color: white; text-align: center; padding: 25px 0; font-size: 0.9em; border-top: 3px solid var(--secondary-accent); }
+
+        /* --- Media Queries --- */
+        @media (max-width: 600px) {
+            .hero h1 { font-size: 2.2em; }
+            .class-btn { padding: 10px 20px; margin: 5px; font-size: 1em; }
+            .subject-toggle { font-size: 1.1em; padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <div class="logo">Gyan Mandir 🌟</div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>Excellence Starts Here.</h1>
+            <p>Select your class to access notes, assignments, and study material categorized by Subject and Chapter.</p>
+        </div>
+    </section>
+
+    <section class="notes-section">
+        <div class="container">
+            <h2>Select Your Class</h2>
+            
+            <div class="class-selection">
+                <button class="class-btn" data-class="c10">Class 10</button>
+                <button class="class-btn" data-class="c9">Class 9</button>
+                <button class="class-btn" data-class="c8">Class 8</button>
+                <button class="class-btn" data-class="c7">Class 7</button>
+                <button class="class-btn" data-class="c6">Class 6</button>
+            </div>
+            
+            <div id="c10-content" class="class-content">
+                <h3 style="color: var(--primary-dark); margin-bottom: 15px;">Class 10 Resources</h3>
+                
+                <button class="subject-toggle" data-subject="maths">Maths 📐</button>
+                <div id="maths-chapter-list" class="chapter-list">
+                    <a href="dummy.pdf" target="_blank">Ch 1: Real Numbers <span class="download-btn">Download PDF</span></a>
+                    <a href="path/to/c10_ch4_quad.pdf" target="_blank">Ch 4: Quadratic Equations <span class="download-btn">Download PDF</span></a>
+                </div>
+
+                <button class="subject-toggle" data-subject="science">Science 🔬</button>
+                <div id="science-chapter-list" class="chapter-list">
+                    <a href="path/to/c10_ch1_chem.pdf" target="_blank">Ch 1: Chemical Reactions <span class="download-btn">Download PDF</span></a>
+                    <a href="path/to/c10_ch10_light.pdf" target="_blank">Ch 10: Light & Reflection <span class="download-btn">Download PDF</span></a>
+                </div>
+            </div>
+
+            <div id="c9-content" class="class-content">
+                <h3 style="color: var(--primary-dark); margin-bottom: 15px;">Class 9 Resources</h3>
+                
+                <button class="subject-toggle" data-subject="physics">Physics 🚀</button>
+                <div id="physics-chapter-list" class="chapter-list">
+                    <a href="path/to/c9_ch8_motion.pdf" target="_blank">Ch 8: Motion <span class="download-btn">Download PDF</span></a>
+                </div>
+                
+                <button class="subject-toggle" data-subject="social">Social Science 🌍</button>
+                <div id="social-chapter-list" class="chapter-list">
+                    <a href="path/to/c9_ch1_french.pdf" target="_blank">Ch 1: French Revolution <span class="download-btn">Download PDF</span></a>
+                </div>
+            </div>
+            
+            <div id="c8-content" class="class-content">
+                <h3 style="color: var(--primary-dark); margin-bottom: 15px;">Class 8 Resources</h3>
+                <p>Content will appear here (Subjects and Chapters).</p>
+            </div>
+
+            <div id="c7-content" class="class-content">
+                <h3 style="color: var(--primary-dark); margin-bottom: 15px;">Class 7 Resources</h3>
+                <p>Content will appear here (Subjects and Chapters).</p>
+            </div>
+
+            <div id="c6-content" class="class-content">
+                <h3 style="color: var(--primary-dark); margin-bottom: 15px;">Class 6 Resources</h3>
+                <p>Content will appear here (Subjects and Chapters).</p>
+            </div>
+
+
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>Made with ❤️ | &copy; 2025 Gyan Mandir Tuition Classes. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        const classButtons = document.querySelectorAll('.class-btn');
+        const classContents = document.querySelectorAll('.class-content');
+        const subjectToggles = document.querySelectorAll('.subject-toggle');
+
+        // --- Step 1: Handle Class Selection ---
+        classButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const targetClassId = button.getAttribute('data-class') + '-content';
+                
+                // Hide all content and remove active class from all buttons
+                classContents.forEach(content => {
+                    content.style.display = 'none';
+                });
+                classButtons.forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                
+                // Show the selected class content and set button as active
+                document.getElementById(targetClassId).style.display = 'block';
+                button.classList.add('active');
+
+                // Scroll to the content area for better UX
+                document.getElementById(targetClassId).scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // --- Step 2: Handle Subject Toggle (Accordion) ---
+        subjectToggles.forEach(toggle => {
+            toggle.addEventListener('click', () => {
+                const targetChapterList = toggle.nextElementSibling; // Chapter list is the next element
+                
+                // Close other open chapter lists in the same class (Optional, for clean view)
+                const currentClassContent = toggle.closest('.class-content');
+                currentClassContent.querySelectorAll('.chapter-list').forEach(list => {
+                    if (list !== targetChapterList && list.style.display === 'block') {
+                         list.style.display = 'none';
+                    }
+                });
+
+                // Toggle the current chapter list
+                if (targetChapterList.style.display === 'block') {
+                    targetChapterList.style.display = 'none';
+                } else {
+                    targetChapterList.style.display = 'block';
+                }
+            });
+        });
+
+    </script>
+
+</body>
+</html>
